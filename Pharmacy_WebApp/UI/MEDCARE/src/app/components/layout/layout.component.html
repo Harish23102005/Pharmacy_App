@@ -1,0 +1,282 @@
+<div class="layout-container">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-content">
+      <div class="nav-brand" routerLink="/home">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <span>MedCare</span>
+      </div>
+      
+      <div class="nav-search">
+        <div class="search-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search for medicines..." [(ngModel)]="searchQuery" (keyup.enter)="onSearch()">
+          <button class="search-btn" (click)="onSearch()">Search</button>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="nav-links">
+          @if(auth.isAdmin) {
+            <a routerLink="/admin/products" routerLinkActive="active" class="nav-link admin-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Admin
+            </a>
+          }
+          <a routerLink="/home" routerLinkActive="active" class="nav-link">Home</a>
+          <a routerLink="/orders" routerLinkActive="active" class="nav-link">Orders</a>
+          <a routerLink="/prescriptions" routerLinkActive="active" class="nav-link">Prescriptions</a>
+        </div>
+
+        <div class="divider"></div>
+        
+        <button class="cart-trigger" (click)="toggleCart()" [class.has-items]="cart.totalItems > 0">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          @if(cart.totalItems > 0) {
+            <span class="cart-badge">{{ cart.totalItems }}</span>
+          }
+        </button>
+
+        <div class="user-profile">
+           <div class="avatar">{{ (auth.currentUser?.name?.[0] || 'U').toUpperCase() }}</div>
+           <div class="user-info">
+             <span class="greeting">Hello,</span>
+             <span class="username">{{ auth.currentUser?.name?.split(' ')?.[0] || 'User' }}</span>
+           </div>
+           <button class="logout-btn" (click)="logout()" title="Logout">
+             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+           </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    <div class="container">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; 2026 MedCare Pharmacy. All rights reserved.</p>
+    </div>
+  </footer>
+</div>
+
+<!-- Cart Sidebar -->
+@if(cartOpen) {
+  <div class="modal-overlay" (click)="closeCart()" style="justify-content: flex-end; padding: 0;">
+    <div class="cart-sidebar" (click)="$event.stopPropagation()">
+      <div class="sidebar-header">
+        <div class="header-title">
+          <h2>Your Cart</h2>
+          <span class="item-count">{{ cart.totalItems }} items</span>
+        </div>
+        <button class="btn-icon" (click)="closeCart()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="sidebar-body">
+        @if(cart.items.length === 0) {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            </div>
+            <h3>Empty Cart</h3>
+            <p>Looks like you haven't added anything yet.</p>
+            <button class="btn btn-primary" (click)="closeCart(); router.navigate(['/home'])">Browse Products</button>
+          </div>
+        } @else {
+          <div class="cart-items-list">
+            @for(item of cart.items; track item.medicine.medicineId) {
+              <div class="cart-item">
+                <div class="item-img">
+                  <img [src]="'/images/' + (item.medicine.imageUrl || 'paracetamol.png')" onerror="this.src='/images/paracetamol.png'">
+                </div>
+                <div class="item-info">
+                  <div class="item-name">{{ item.medicine.name }}</div>
+                  <div class="item-meta">₹{{ item.medicine.price }} per unit</div>
+                  <div class="item-controls">
+                    <div class="qty-picker">
+                      <button (click)="cart.updateQuantity(item.medicine.medicineId, item.quantity - 1)" [disabled]="item.quantity <= 1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      </button>
+                      <span>{{ item.quantity }}</span>
+                      <button (click)="cart.updateQuantity(item.medicine.medicineId, item.quantity + 1)" [disabled]="item.quantity >= item.medicine.stockQuantity">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                      </button>
+                    </div>
+                    <div class="item-total">₹{{ item.medicine.price * item.quantity }}</div>
+                  </div>
+                </div>
+                <button class="remove-btn" (click)="cart.removeFromCart(item.medicine.medicineId)" title="Remove">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if(cart.items.length > 0) {
+        <div class="sidebar-footer">
+          <div class="summary-details">
+            <div class="summary-row">
+              <span class="label">Subtotal</span>
+              <span class="value">₹{{ cart.totalAmount }}</span>
+            </div>
+            <div class="summary-row total">
+              <span class="label">Estimated Total</span>
+              <span class="value">₹{{ cart.totalAmount }}</span>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" (click)="checkout()">
+            Go to Checkout
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Payment Modal -->
+@if(paymentModalOpen) {
+  <div class="modal-overlay">
+    <div class="modal checkout-modal">
+      <div class="modal-header">
+        <div class="title-group">
+          <h2>Complete Your Order</h2>
+          <p>Order Summary: {{ cart.totalItems }} items</p>
+        </div>
+        <button class="btn-icon" (click)="closePaymentModal()" [disabled]="processingPayment">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        @if(paymentSuccess) {
+          <div class="success-screen">
+             <div class="success-blob">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+             </div>
+             <h3>Thanks for your order!</h3>
+             <p>Your order <strong>#{{ paymentOrderId }}</strong> is being processed.</p>
+             <div class="success-actions">
+               <button class="btn btn-primary" (click)="goToOrders()">Track Order</button>
+               <button class="btn btn-outline" (click)="closePaymentModal()">Close</button>
+             </div>
+          </div>
+        } @else {
+           <div class="checkout-grid">
+             <div class="checkout-form">
+               <div class="section-title">Shipping Details</div>
+               <div class="form-group">
+                 <label>Delivery Address</label>
+                 <textarea rows="2" [(ngModel)]="deliveryAddress" placeholder="Enter full address..."></textarea>
+               </div>
+               <div class="form-row">
+                  <div class="form-group">
+                    <label>City</label>
+                    <input type="text" [(ngModel)]="deliveryCity" placeholder="City">
+                  </div>
+                  <div class="form-group">
+                    <label>ZIP Code</label>
+                    <input type="text" [(ngModel)]="deliveryPostal" placeholder="ZIP">
+                  </div>
+               </div>
+
+               <div class="section-title" style="margin-top: 24px;">Payment Method</div>
+               <div class="payment-methods">
+                  <label class="method-option" [class.selected]="paymentMethod === 'credit_card'">
+                    <input type="radio" value="credit_card" [(ngModel)]="paymentMethod">
+                    <div class="method-content">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                      <span>Credit Card</span>
+                    </div>
+                  </label>
+                  <label class="method-option" [class.selected]="paymentMethod === 'upi'">
+                    <input type="radio" value="upi" [(ngModel)]="paymentMethod">
+                    <div class="method-content">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      <span>UPI</span>
+                    </div>
+                  </label>
+               </div>
+
+               @if(paymentMethod === 'credit_card') {
+                 <div class="card-emulator">
+                    <div class="form-group">
+                       <label>Card Number</label>
+                       <input type="text" value="●●●● ●●●● ●●●● 1111" disabled>
+                    </div>
+                    <div class="form-row">
+                       <div class="form-group">
+                         <label>Expiry</label>
+                         <input type="text" value="12/26" disabled>
+                       </div>
+                       <div class="form-group">
+                         <label>CVV</label>
+                         <input type="password" value="123" disabled>
+                       </div>
+                    </div>
+                 </div>
+               }
+             </div>
+
+             <div class="checkout-sticky-summary">
+               <div class="sticky-card">
+                 <div class="summary-header">Order Summary</div>
+                 <div class="summary-row">
+                   <span>Items Total</span>
+                   <span>₹{{ cart.totalAmount }}</span>
+                 </div>
+                 <div class="summary-row">
+                   <span>Shipping</span>
+                   <span class="free">FREE</span>
+                 </div>
+                 <div class="summary-divider"></div>
+                 <div class="summary-row grand-total">
+                   <span>Payable Amount</span>
+                   <span>₹{{ cart.totalAmount }}</span>
+                 </div>
+                 <button class="btn btn-primary btn-block btn-lg" (click)="processPayment()" [disabled]="processingPayment">
+                    @if(processingPayment) {
+                       <span class="spinner-small"></span> Processing...
+                    } @else {
+                       Confirm & Pay ₹{{ cart.totalAmount }}
+                    }
+                 </button>
+               </div>
+             </div>
+           </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Toast Notifications -->
+<div class="toast-container">
+  @for(toast of toastMessages; track toast.id) {
+    <div class="toast" [ngClass]="'toast-' + toast.type">
+      <div class="toast-icon">
+        @if(toast.type === 'success') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        } @else if(toast.type === 'error') {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        } @else {
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        }
+      </div>
+      <div class="toast-message">{{ toast.message }}</div>
+      <button class="toast-close" (click)="dismissToast(toast.id)">✕</button>
+    </div>
+  }
+</div>
+

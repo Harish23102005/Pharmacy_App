@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Pharmacy_WebApp.Models
@@ -21,5 +21,7 @@ namespace Pharmacy_WebApp.Models
         public bool RequiresPrescription { get; set; }
         [ForeignKey("Category")]
         public int CategoryId { get; set; }
+
+        public string? imageUrl { get; set; }
     }
 }

@@ -1,0 +1,108 @@
+<div class="page-header">
+  <h1>My Orders</h1>
+  <p>Track your past and current prescriptions and medicine orders.</p>
+</div>
+
+@if(loading) {
+  <div class="spinner"></div>
+} @else if(orders.length === 0) {
+  <div class="empty-state">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    <p>You haven't placed any orders yet.</p>
+  </div>
+} @else {
+  @for(order of orders; track order.orderId) {
+    <div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-id">Order #{{ order.orderId }}</div>
+          <div class="order-date">{{ order.createdAt | date:'medium' }}</div>
+        </div>
+        <div style="text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+          <div class="order-amount">₹{{ order.totalAmount }}</div>
+          <div class="status-badge" [ngClass]="getStatusClass(order.status)">{{ order.status | uppercase }}</div>
+          <button class="btn btn-outline btn-sm" style="margin-top: 4px;" (click)="viewOrderDetails(order)">View Details</button>
+        </div>
+      </div>
+      
+      <div class="tracking-steps">
+        <div class="tracking-step completed">
+           <div class="step-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+           <div class="step-label">Placed</div>
+        </div>
+        <div class="tracking-step" [class.completed]="order.status !== 'pending'" [class.active]="order.status === 'pending'">
+           <div class="step-circle">2</div>
+           <div class="step-label">Confirmed</div>
+        </div>
+        <div class="tracking-step" [class.completed]="order.status === 'shipped' || order.status === 'delivered'" [class.active]="order.status === 'confirmed'">
+           <div class="step-circle">3</div>
+           <div class="step-label">Shipped</div>
+        </div>
+        <div class="tracking-step" [class.completed]="order.status === 'delivered'" [class.active]="order.status === 'shipped'">
+           <div class="step-circle">4</div>
+           <div class="step-label">Delivered</div>
+        </div>
+      </div>
+    </div>
+  }
+}
+
+@if(detailsModalOpen) {
+  <div class="modal-overlay" style="display:flex;">
+    <div class="modal admin-edit-modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h2>Order Details <span style="color: #64748b; font-size: 16px;">#{{ selectedOrder?.orderId }}</span></h2>
+        <button class="btn-icon modal-close" (click)="closeDetailsModal()">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+         @if(loadingDetails) {
+            <div class="spinner" style="margin: 40px auto;"></div>
+         } @else {
+            <div class="data-table-wrapper" style="margin-top: 0; box-shadow: none; border: 1px solid #e2e8f0;">
+              <table class="data-table">
+                <thead style="background: #f8fafc;">
+                  <tr>
+                    <th>Medicine</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for(item of orderItems; track item.orderItemId) {
+                    <tr>
+                      <td style="font-weight: 600;">
+                         @if(medicinesCache[item.medicineId]) {
+                           <div style="display: flex; align-items: center; gap: 12px;">
+                             <img [src]="'/images/' + (medicinesCache[item.medicineId].imageUrl || 'paracetamol.png')" width="30" height="30" style="border-radius: 4px; border: 1px solid #e2e8f0; object-fit: cover;" onerror="this.src='/images/paracetamol.png'">
+                             <span>{{ medicinesCache[item.medicineId].name }}</span>
+                           </div>
+                         } @else {
+                           <span>Medicine #{{ item.medicineId }}</span>
+                         }
+                      </td>
+                      <td>₹{{ item.price / item.quantity }}</td>
+                      <td>{{ item.quantity }}</td>
+                      <td style="font-weight: 600;">₹{{ item.price }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+               <div>
+                  <span style="color: #64748b; display: block; font-size: 14px;">Status</span>
+                  <span class="status-badge" [ngClass]="getStatusClass(selectedOrder?.status || 'pending')" style="margin-top: 4px;">{{ (selectedOrder?.status || 'pending') | uppercase }}</span>
+               </div>
+               <div style="text-align: right;">
+                  <span style="color: #64748b; font-size: 14px;">Order Total</span>
+                  <div style="font-size: 24px; font-weight: 700; color: #0f172a;">₹{{ selectedOrder?.totalAmount }}</div>
+               </div>
+            </div>
+         }
+      </div>
+    </div>
+  </div>
+}

@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy_WebApp.Datas;
 using Pharmacy_WebApp.Models;
+
+using Pharmacy_WebApp.Services;
 
 namespace Pharmacy_WebApp.Controllers
 {
@@ -10,10 +12,12 @@ namespace Pharmacy_WebApp.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IEmailService _emailService;
 
-        public OrdersController(AppDbContext context)
+        public OrdersController(AppDbContext context, IEmailService emailService)
         {
             _context = context;
+            _emailService = emailService;
         }
 
         [HttpPost]
@@ -23,6 +27,17 @@ namespace Pharmacy_WebApp.Controllers
 
             _context.Orders.Add(order);
             await _context.SaveChangesAsync();
+
+            // Fetch user to send email
+            var user = await _context.Users.FindAsync(order.UserId);
+            if (user != null)
+            {
+                await _emailService.SendEmailAsync(
+                    user.Email,
+                    $"Medshin Order Confirmation #{order.OrderId}",
+                    $"Hello {user.Name},\n\nYour order for ₹{order.TotalAmount} has been successfully placed and is currently pending verification.\n\nThank you for choosing Medshin Pharmacy!"
+                );
+            }
 
             return Ok(order);
         }
@@ -54,6 +69,17 @@ namespace Pharmacy_WebApp.Controllers
 
             _context.Entry(order).State = EntityState.Modified;
             await _context.SaveChangesAsync();
+
+            // Notify user of status update
+            var user = await _context.Users.FindAsync(order.UserId);
+            if (user != null)
+            {
+                await _emailService.SendEmailAsync(
+                    user.Email,
+                    $"Medshin Order Status Update: #{order.OrderId}",
+                    $"Hello {user.Name},\n\nYour order #{order.OrderId} status has been updated to: {order.Status.ToUpper()}.\n\nThank you for choosing Medshin Pharmacy!"
+                );
+            }
 
             return Ok(order);
         }

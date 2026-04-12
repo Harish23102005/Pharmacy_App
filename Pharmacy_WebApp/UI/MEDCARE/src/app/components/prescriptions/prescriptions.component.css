@@ -1,0 +1,28 @@
+.rx-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; align-items: start; }
+
+.upload-card { background: white; padding: 40px 32px; border-radius: 16px; text-align: center; border: 2px dashed #cbd5e1; transition: all 0.2s; }
+.upload-card:hover { border-color: #3b82f6; background: #f8fafc; }
+.upload-icon { color: #3b82f6; margin-bottom: 20px; }
+.upload-card h3 { margin: 0 0 8px 0; color: #0f172a; }
+.upload-card p { color: #64748b; font-size: 14px; margin-bottom: 24px; }
+
+.file-input { display: none; }
+.file-input-wrapper { display: flex; flex-direction: column; align-items: center; }
+
+.history-section h3 { margin-top: 0; color: #0f172a; margin-bottom: 24px; }
+.rx-list { display: flex; flex-direction: column; gap: 16px; }
+.rx-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; }
+
+.rx-info { display: flex; align-items: center; gap: 16px; }
+.rx-icon { width: 48px; height: 48px; background: #f1f5f9; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #64748b; }
+.rx-id { font-weight: 600; color: #0f172a; margin: 0 0 4px 0; }
+.rx-date { color: #64748b; font-size: 13px; }
+
+.status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.status-pending { background: #fef9c3; color: #a16207; }
+.status-approved { background: #dcfce7; color: #15803d; }
+.status-rejected { background: #fee2e2; color: #b91c1c; }
+
+@media (max-width: 900px) {
+  .rx-layout { grid-template-columns: 1fr; }
+}

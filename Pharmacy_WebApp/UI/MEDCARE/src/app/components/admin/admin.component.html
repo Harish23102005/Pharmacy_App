@@ -1,0 +1,400 @@
+<div class="admin-container">
+  <!-- Sidebar Navigation -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+       <h3>Management</h3>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" [class.active]="currentTab === 'dashboard'" (click)="setTab('dashboard')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+         Dashboard
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'products'" (click)="setTab('products')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+         Products
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'categories'" (click)="setTab('categories')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+         Categories
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'orders'" (click)="setTab('orders')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+         Orders
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'prescriptions'" (click)="setTab('prescriptions')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+         Prescriptions
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'deliveries'" (click)="setTab('deliveries')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polyline points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+         Deliveries
+      </button>
+      <button class="nav-item" [class.active]="currentTab === 'users'" (click)="setTab('users')">
+         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+         Users
+      </button>
+    </nav>
+  </aside>
+
+  <!-- Main Admin Content -->
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-info">
+        <h1>{{ currentTab | titlecase }}</h1>
+        <p>Manage your pharmacy operations efficiently.</p>
+      </div>
+      @if(currentTab === 'products') {
+        <button class="btn btn-primary" (click)="openMedModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Product
+        </button>
+      } @else if(currentTab === 'categories') {
+        <button class="btn btn-primary" (click)="openCatModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Category
+        </button>
+      }
+    </header>
+
+    @if(loading) {
+      <div class="loading-area">
+        <div class="spinner"></div>
+        <p>Loading application data...</p>
+      </div>
+    } @else {
+      <!-- Dashboard Stats -->
+      @if(currentTab === 'dashboard') {
+        <div class="dashboard-grid">
+           <div class="stat-box">
+             <div class="stat-icon sales"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+             <div class="stat-details">
+               <span class="label">Total Sales</span>
+               <span class="value">₹{{ stats.totalSales | number }}</span>
+             </div>
+           </div>
+           <div class="stat-box">
+             <div class="stat-icon orders"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+             <div class="stat-details">
+               <span class="label">Total Orders</span>
+               <span class="value">{{ stats.totalOrders }}</span>
+             </div>
+           </div>
+           <div class="stat-box">
+             <div class="stat-icon rx"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+             <div class="stat-details">
+               <span class="label">Pending Rx</span>
+               <span class="value">{{ stats.pendingPrescriptions }}</span>
+             </div>
+           </div>
+           <div class="stat-box">
+             <div class="stat-icon stock"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 21-6-6m6 6v-4.8m0 4.8h-4.8M3 16.2V21m0 0h4.8M3 21l6-6M21 3v4.8m0-4.8h-4.8M21 3l-6 6M3 7.8V3m0 0h4.8M3 3l6 6"/></svg></div>
+             <div class="stat-details">
+               <span class="label">Low Stock Items</span>
+               <span class="value text-danger">{{ stats.lowStockItems }}</span>
+             </div>
+           </div>
+        </div>
+
+        <div class="recent-orders-section">
+           <div class="section-card">
+              <div class="card-header">
+                <h3>Recent Orders</h3>
+                <button class="btn btn-outline btn-sm" (click)="setTab('orders')">View All</button>
+              </div>
+              <div class="table-container">
+                <table class="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Total</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for(order of orders.slice(0, 5); track order.orderId) {
+                      <tr>
+                        <td>#{{ order.orderId }}</td>
+                        <td>₹{{ order.totalAmount }}</td>
+                        <td><span class="badge" [ngClass]="getStatusClass(order.status)">{{ order.status }}</span></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+           </div>
+        </div>
+      }
+
+      <!-- Products Inventory -->
+      @if(currentTab === 'products') {
+        <div class="table-card">
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Rx Needed</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for(med of medicines; track med.medicineId) {
+                  <tr>
+                    <td>
+                      <div class="product-cell">
+                        <img [src]="med.imageUrl || '/images/paracetamol.png'" width="40" height="40" onerror="this.src='/images/paracetamol.png'">
+                        <div class="product-info">
+                          <span class="name">{{ med.name }}</span>
+                          <span class="dosage">{{ med.dosage }}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ getCategoryName(med.categoryId) }}</td>
+                    <td>₹{{ med.price }}</td>
+                    <td>
+                      <span class="stock-pill" [class.low]="med.stockQuantity < 10 && med.stockQuantity > 0" [class.out]="med.stockQuantity === 0">
+                        {{ med.stockQuantity }}
+                      </span>
+                    </td>
+                    <td>{{ med.requiresPrescription ? 'Yes' : 'No' }}</td>
+                    <td class="text-right">
+                      <div class="action-group">
+                        <button class="btn-icon" (click)="openMedModal(med)" title="Edit">
+                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                        </button>
+                        <button class="btn-icon hover-danger" (click)="deleteMedicine(med.medicineId)" title="Delete">
+                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+
+      <!-- Categories Management -->
+      @if(currentTab === 'categories') {
+        <div class="table-card" style="max-width: 800px;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Category ID</th>
+                <th>Name</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(cat of categories; track cat.categoryId) {
+                <tr>
+                  <td>#{{ cat.categoryId }}</td>
+                  <td class="font-bold">{{ cat.name }}</td>
+                  <td class="text-right">
+                    <div class="action-group">
+                      <button class="btn-icon" (click)="openCatModal(cat)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                      </button>
+                      <button class="btn-icon hover-danger" (click)="deleteCategory(cat.categoryId)">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- Orders Management -->
+      @if(currentTab === 'orders') {
+        <div class="table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(ord of orders; track ord.orderId) {
+                <tr>
+                  <td>#{{ ord.orderId }}</td>
+                  <td class="font-bold">₹{{ ord.totalAmount }}</td>
+                  <td>{{ ord.createdAt | date:'medium' }}</td>
+                  <td><span class="badge" [ngClass]="getStatusClass(ord.status)">{{ ord.status }}</span></td>
+                  <td class="text-right">
+                    <select [ngModel]="ord.status" (ngModelChange)="updateOrderStatus(ord.orderId, $event)" class="status-select">
+                      <option value="pending">Pending</option>
+                      <option value="confirmed">Confirmed</option>
+                      <option value="processing">Processing</option>
+                      <option value="shipped">Shipped</option>
+                      <option value="delivered">Delivered</option>
+                      <option value="cancelled">Cancelled</option>
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- Prescriptions Verification -->
+      @if(currentTab === 'prescriptions') {
+        <div class="table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Rx ID</th>
+                <th>User ID</th>
+                <th>Document</th>
+                <th>Status</th>
+                <th class="text-right">Verification</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(rx of prescriptions; track rx.prescriptionId) {
+                <tr>
+                  <td>#{{ rx.prescriptionId }}</td>
+                  <td>#{{ rx.userId }}</td>
+                  <td><a [href]="rx.fileUrl" target="_blank" class="link">View Document</a></td>
+                  <td><span class="badge" [ngClass]="getStatusClass(rx.status)">{{ rx.status }}</span></td>
+                  <td class="text-right">
+                    @if(rx.status === 'pending') {
+                      <div class="action-buttons">
+                        <button class="btn btn-sm btn-secondary" (click)="verifyPrescription(rx.prescriptionId, 'approved')">Approve</button>
+                        <button class="btn btn-sm btn-outline hover-danger" (click)="verifyPrescription(rx.prescriptionId, 'rejected')">Reject</button>
+                      </div>
+                    } @else {
+                      <span class="text-muted">Verified</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <!-- Users Management -->
+      @if(currentTab === 'users') {
+        <div class="table-card">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(user of users; track user.userId) {
+                <tr>
+                  <td>#{{ user.userId }}</td>
+                  <td class="font-bold">{{ user.name }}</td>
+                  <td>{{ user.email }}</td>
+                  <td>{{ user.phone }}</td>
+                  <td><span class="category-badge">{{ user.role }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </main>
+</div>
+
+<!-- Add/Edit Medicine Modal -->
+@if(editModalOpen && (currentTab === 'products' || currentTab === 'dashboard')) {
+  <div class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>{{ editMode ? 'Edit' : 'Add' }} Product</h2>
+        <button class="btn-icon" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Medicine Name</label>
+            <input type="text" [(ngModel)]="medicineObj.name" placeholder="Name">
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select [(ngModel)]="medicineObj.categoryId">
+              @for(cat of categories; track cat.categoryId) {
+                <option [value]="cat.categoryId">{{ cat.name }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea [(ngModel)]="medicineObj.description" rows="3"></textarea>
+        </div>
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label>Price (₹)</label>
+            <input type="number" [(ngModel)]="medicineObj.price">
+          </div>
+          <div class="form-group">
+            <label>Stock</label>
+            <input type="number" [(ngModel)]="medicineObj.stockQuantity">
+          </div>
+          <div class="form-group">
+            <label>Dosage</label>
+            <input type="text" [(ngModel)]="medicineObj.dosage" placeholder="e.g. 500mg">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Image URL (Web Link)</label>
+          <input type="text" [(ngModel)]="medicineObj.imageUrl" placeholder="e.g. http://localhost:5058/images/tablet.png">
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" [(ngModel)]="medicineObj.requiresPrescription" style="width: auto;">
+            Requires Prescription (Rx)
+          </label>
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+           <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+           <button class="btn btn-primary" (click)="saveMedicine()">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Add/Edit Category Modal -->
+@if(editModalOpen && currentTab === 'categories') {
+  <div class="modal-overlay">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2>{{ editMode ? 'Edit' : 'Add' }} Category</h2>
+        <button class="btn-icon" (click)="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Category Name</label>
+          <input type="text" [(ngModel)]="categoryObj.name" placeholder="e.g. Antibiotics">
+        </div>
+        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+           <button class="btn btn-outline" (click)="closeModal()">Cancel</button>
+           <button class="btn btn-primary" (click)="saveCategory()">Save Category</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+

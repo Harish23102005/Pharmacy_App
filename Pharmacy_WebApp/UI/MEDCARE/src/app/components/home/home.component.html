@@ -1,0 +1,118 @@
+<div class="home-container">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="hero-content">
+      <span class="badge badge-info">Special Offer</span>
+      <h1>Your Health, <br><span class="highlight">Our Priority</span></h1>
+      <p>Get up to 20% off on your first order of prescribed medicines. Fast delivery straight to your door.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-lg">Shop Now</button>
+        <button class="btn btn-outline btn-lg">Upload Prescription</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-icon success"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="stat-info">
+          <span class="stat-value">100%</span>
+          <span class="stat-label">Authentic</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon info"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+        <div class="stat-info">
+          <span class="stat-value">Free</span>
+          <span class="stat-label">Delivery</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content Section -->
+  <section class="products-section">
+    <div class="section-header">
+      <div class="header-main">
+        <h2>Featured Medicines</h2>
+        <p>Browse our curated selection of high-quality medications.</p>
+      </div>
+      
+      <!-- Categories -->
+      <div class="category-filter">
+        <button class="filter-chip" [class.active]="activeCategory === null" (click)="setCategory(null)">
+          All Products
+        </button>
+        @for(category of categories; track category.categoryId) {
+          <button class="filter-chip" [class.active]="activeCategory === category.categoryId" (click)="setCategory(category.categoryId)">
+            {{ category.name }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if(loading) {
+      <div class="loading-state">
+        <div class="spinner"></div>
+        <p>Fetching medicines...</p>
+      </div>
+    } @else if(filteredMedicines.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        </div>
+        <h3>No Products Found</h3>
+        <p>Try adjusting your search or filters to find what you're looking for.</p>
+        <button class="btn btn-primary" (click)="setCategory(null)">View All Products</button>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for(med of filteredMedicines; track med.medicineId) {
+          <div class="product-card" (click)="viewDetails(med.medicineId)">
+            <div class="card-image">
+               <img [src]="med.imageUrl || '/images/paracetamol.png'" [alt]="med.name" onerror="this.src='/images/paracetamol.png'">
+               
+               <div class="card-badges">
+                 @if(med.stockQuantity > 0 && med.stockQuantity <= 10) {
+                   <span class="badge-tag warning">Low Stock</span>
+                 } @else if(med.stockQuantity === 0) {
+                   <span class="badge-tag danger">Out of Stock</span>
+                 }
+                 
+                 @if(med.requiresPrescription) {
+                   <span class="badge-tag info">Rx Required</span>
+                 }
+               </div>
+
+               <button class="quick-add" (click)="addToCart(med, $event)" [disabled]="med.stockQuantity === 0" title="Add to Cart">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+               </button>
+            </div>
+            
+            <div class="card-body">
+               <div class="card-meta">
+                 <span class="category-label">{{ getCategoryName(med.categoryId) }}</span>
+                 @if(med.stockQuantity > 0) {
+                   <span class="stock-status in-stock">
+                     <span class="dot"></span> {{ med.stockQuantity }} left
+                   </span>
+                 } @else {
+                   <span class="stock-status out-of-stock">Unavailable</span>
+                 }
+               </div>
+               
+               <h3 class="product-name">{{ med.name }}</h3>
+               <p class="product-dosage">{{ med.dosage }}</p>
+               
+               <div class="card-footer">
+                  <div class="price-tag">
+                    <span class="currency">₹</span>{{ med.price }}
+                  </div>
+                  <button class="btn btn-primary btn-sm" (click)="buyNow(med, $event)" [disabled]="med.stockQuantity === 0">Buy Now</button>
+               </div>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+

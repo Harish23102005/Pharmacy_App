@@ -1,0 +1,72 @@
+<div class="page-container">
+  @if(loading) {
+    <div class="spinner" style="margin: 60px auto;"></div>
+  } @else if(medicine) {
+    <button class="btn btn-outline back-btn" (click)="goBack()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Products
+    </button>
+    
+    <div class="product-details-card">
+      <div class="product-image-section">
+        <img [src]="medicine.imageUrl || '/images/paracetamol.png'" [alt]="medicine.name" onerror="this.src='/images/paracetamol.png'">
+      </div>
+      
+      <div class="product-info-section">
+        <div class="product-badges">
+          <span class="category-badge">{{ categoryName }}</span>
+          @if(medicine.requiresPrescription) {
+            <span class="rx-badge">Rx Required</span>
+          }
+        </div>
+        
+        <h1 class="product-title">{{ medicine.name }}</h1>
+        <div class="product-dosage">{{ medicine.dosage }}</div>
+        
+        <div class="product-price">₹{{ medicine.price }}</div>
+        
+        <div class="product-stock-status" [ngClass]="{'in-stock': medicine.stockQuantity > 0, 'out-of-stock': medicine.stockQuantity === 0}">
+          <span class="stock-dot"></span>
+          @if(medicine.stockQuantity > 0) {
+            <span>In Stock ({{ medicine.stockQuantity }} available)</span>
+          } @else {
+             <span>Out of Stock</span>
+          }
+        </div>
+        
+        <div class="product-description-container">
+          <h3>Description</h3>
+          <p class="product-description">{{ medicine.description }}</p>
+        </div>
+        
+        <div class="purchase-controls">
+           <div class="quantity-control">
+             <button (click)="decreaseQty()" [disabled]="quantity <= 1">-</button>
+             <span>{{ quantity }}</span>
+             <button (click)="increaseQty()" [disabled]="quantity >= medicine.stockQuantity">+</button>
+           </div>
+           
+           <div class="action-buttons">
+             <button class="btn btn-primary btn-add-cart" (click)="addToCart()" [disabled]="medicine.stockQuantity === 0">
+               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1h4l2.68 13.39a2 2 0 002 1.61h9.72a2 2 0 002-1.61L23 6H6"/><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/></svg>
+               Add to Cart
+             </button>
+             <button class="btn btn-primary" style="background:#10b981;" (click)="buyNow()" [disabled]="medicine.stockQuantity === 0">Buy Now</button>
+           </div>
+        </div>
+        
+        <!-- Info Banner for Rx -->
+        @if(medicine.requiresPrescription) {
+          <div class="rx-info-box">
+             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+             <div>
+                <strong>Prescription Mandatory</strong>
+                <p>You must upload a valid prescription during checkout to purchase this medication.</p>
+             </div>
+          </div>
+        }
+        
+      </div>
+    </div>
+  }
+</div>

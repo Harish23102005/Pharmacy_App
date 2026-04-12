@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy_WebApp.Datas;
 using Pharmacy_WebApp.Models;
@@ -10,10 +10,36 @@ namespace Pharmacy_WebApp.Controllers
     public class PrescriptionsController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IWebHostEnvironment _env;
 
-        public PrescriptionsController(AppDbContext context)
+        public PrescriptionsController(AppDbContext context, IWebHostEnvironment env)
         {
             _context = context;
+            _env = env;
+        }
+
+        [HttpPost("upload")]
+        public async Task<IActionResult> UploadPrescription(IFormFile file)
+        {
+            if (file == null || file.Length == 0)
+                return BadRequest("No file uploaded");
+
+            var uploadsFolder = Path.Combine(_env.WebRootPath, "uploads", "prescriptions");
+            if (!Directory.Exists(uploadsFolder))
+            {
+                Directory.CreateDirectory(uploadsFolder);
+            }
+
+            var uniqueFileName = Guid.NewGuid().ToString() + "_" + file.FileName;
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+
+            using (var stream = new FileStream(filePath, FileMode.Create))
+            {
+                await file.CopyToAsync(stream);
+            }
+
+            var fileUrl = $"/uploads/prescriptions/{uniqueFileName}";
+            return Ok(new { Url = fileUrl });
         }
 
         [HttpPost]

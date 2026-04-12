@@ -1,10 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pharmacy_WebApp.Datas;
 using Pharmacy_WebApp.Models;
 
 namespace Pharmacy_WebApp.Controllers
 {
+    public class LoginRequest
+    {
+        public string Email { get; set; }
+        public string PasswordHash { get; set; }
+    }
+
     [ApiController]
     [Route("api/users")]
     public class UsersController : ControllerBase
@@ -14,6 +20,30 @@ namespace Pharmacy_WebApp.Controllers
         public UsersController(AppDbContext context)
         {
             _context = context;
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequest request)
+        {
+            var user = await _context.Users
+                .Where(u => u.Email == request.Email && u.PasswordHash == request.PasswordHash)
+                .Select(u => new
+                {
+                    u.UserId,
+                    u.Name,
+                    u.Email,
+                    u.Phone,
+                    u.Role,
+                    u.CreatedAt
+                })
+                .FirstOrDefaultAsync();
+
+            if (user == null)
+            {
+                return Unauthorized(new { message = "Invalid email or password" });
+            }
+
+            return Ok(user);
         }
 
         [HttpPost]

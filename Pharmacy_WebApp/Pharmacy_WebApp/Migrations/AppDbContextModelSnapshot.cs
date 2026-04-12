@@ -103,6 +103,9 @@ namespace Pharmacy_WebApp.Migrations
                     b.Property<int>("StockQuantity")
                         .HasColumnType("int");
 
+                    b.Property<string>("imageUrl")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("MedicineId");
 
                     b.ToTable("Medicines");
